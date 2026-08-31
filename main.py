@@ -15,6 +15,13 @@ import tushare as ts
 import pandas as pd 
 import traceback
 import requests as rq
+# datetime.strptime() lazily imports the private "_strptime" module on first
+# use; triggering that import from many threads at once is not safe in
+# Python 2 and makes some threads see a partially initialised module, raising
+#   AttributeError: 'module' object has no attribute '_strptime'
+# so getHistory() returns [] and every symbol except the lucky first one ends
+# up with no data in MT4.  Import it up front (single-threaded) to avoid the race.
+import _strptime  # noqa: F401
 
 
 logging.basicConfig(level=logging.DEBUG,
